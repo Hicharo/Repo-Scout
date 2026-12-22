@@ -1,0 +1,2 @@
+# Keep text files consistent with Prettier across operating systems.
+* text=auto eol=lf

@@ -6,7 +6,7 @@
 
 A local-first, agent-first repository intelligence engine: discover, evaluate, compare and _combine_ existing open-source software — from the CLI, from any MCP-capable AI coding agent, or through an installable agent skill.
 
-[![CI](https://github.com/virus-101/repo-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/virus-101/repo-scout/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Node >=22.13](https://img.shields.io/badge/node-%3E%3D22.13-brightgreen.svg)
+[![CI](https://github.com/Hicharo/repo-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/Hicharo/repo-scout/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Node >=22.13](https://img.shields.io/badge/node-%3E%3D22.13-brightgreen.svg)
 
 </div>
 
@@ -59,7 +59,7 @@ npx -y repo-scout search "AI agent framework"
 From source (works today):
 
 ```bash
-git clone https://github.com/virus-101/repo-scout && cd repo-scout
+git clone https://github.com/Hicharo/repo-scout && cd repo-scout
 pnpm install && pnpm build
 node packages/cli/dist/cli.js doctor        # or: pnpm link --global ./packages/cli
 ```

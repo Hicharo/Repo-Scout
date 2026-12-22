@@ -26,7 +26,7 @@ async function live(id: string, q: string, check: (r: any[]) => void, ctx: { ski
     } else throw e;
   }
 }
-describe.sequential("live provider smoke tests", () => {
+describe("live provider smoke tests", { concurrent: false }, () => {
   it("github", async (ctx) =>
     live(
       "github",
