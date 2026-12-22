@@ -1,14 +1,19 @@
 // Clean-environment install test: packs the CLI package, installs the tarball into an empty temp project with an empty HOME,
 // then exercises the installed binaries (version, doctor --offline, understand, and a real stdio MCP handshake).
-import { execFileSync, spawnSync } from "node:child_process";
+import spawn from "cross-spawn";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const sh = (cmd, args, opts = {}) =>
-  execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts });
+const sh = (cmd, args, opts = {}) => {
+  const result = spawn.sync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts });
+  if (result.error) throw result.error;
+  if (result.status !== 0)
+    throw new Error(`${cmd} failed (${result.status ?? result.signal}):\n${result.stdout}\n${result.stderr}`);
+  return result.stdout;
+};
 const step = (m) => console.log(`\n== ${m}`);
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "rs-install-"));
 const home = path.join(work, "home");
@@ -32,7 +37,7 @@ fs.mkdirSync(packDir);
 sh("pnpm", ["pack", "--pack-destination", packDir], { cwd: path.join(root, "packages/cli") });
 const tgz = fs.readdirSync(packDir).find((f) => f.endsWith(".tgz"));
 console.log("tarball:", tgz);
-const listing = sh("tar", ["-tzf", path.join(packDir, tgz)]).split("\n");
+const listing = sh("tar", ["-tzf", path.join(packDir, tgz)]).split(/\r?\n/);
 for (const need of [
   "package/dist/cli.js",
   "package/dist/mcp.js",
@@ -51,11 +56,10 @@ fs.writeFileSync(path.join(proj, "package.json"), '{"name":"clean-room","private
 sh("npm", ["install", "--no-audit", "--no-fund", path.join(packDir, tgz)], { cwd: proj, env });
 const bin = (n) => path.join(proj, "node_modules", ".bin", process.platform === "win32" ? `${n}.cmd` : n);
 const run = (n, args) => {
-  const r = spawnSync(bin(n), args, {
+  const r = spawn.sync(bin(n), args, {
     cwd: proj,
     env,
     encoding: "utf8",
-    shell: process.platform === "win32",
   });
   return r;
 };
@@ -85,8 +89,8 @@ if (!/mcp_servers/.test(r.stdout)) throw new Error("integrate failed");
 
 step("MCP stdio handshake via the official SDK client");
 const sdk = path.join(root, "node_modules/@modelcontextprotocol/sdk/dist/esm");
-const { Client } = await import(path.join(sdk, "client/index.js"));
-const { StdioClientTransport } = await import(path.join(sdk, "client/stdio.js"));
+const { Client } = await import(pathToFileURL(path.join(sdk, "client/index.js")).href);
+const { StdioClientTransport } = await import(pathToFileURL(path.join(sdk, "client/stdio.js")).href);
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [path.join(proj, "node_modules/repo-scout/dist/mcp.js")],
