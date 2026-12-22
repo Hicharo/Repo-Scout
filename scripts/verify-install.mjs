@@ -14,6 +14,16 @@ const sh = (cmd, args, opts = {}) => {
     throw new Error(`${cmd} failed (${result.status ?? result.signal}):\n${result.stdout}\n${result.stderr}`);
   return result.stdout;
 };
+// Resolve Windows shims to their absolute paths so their %~dp0 points to the installation directory.
+const packageCommand = (name) => {
+  if (process.platform !== "win32") return name;
+  const command = sh("where.exe", [name])
+    .split(/\r?\n/)
+    .map((entry) => entry.trim())
+    .find((entry) => /\.(?:exe|com|cmd|bat)$/i.test(entry));
+  if (!command) throw new Error(`Could not locate ${name} on PATH`);
+  return command;
+};
 const step = (m) => console.log(`\n== ${m}`);
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "rs-install-"));
 const home = path.join(work, "home");
@@ -34,7 +44,7 @@ sh("node", [path.join(root, "scripts/build.mjs")], { cwd: root });
 step("pack");
 const packDir = path.join(work, "pack");
 fs.mkdirSync(packDir);
-sh("pnpm", ["pack", "--pack-destination", packDir], { cwd: path.join(root, "packages/cli") });
+sh(packageCommand("pnpm"), ["pack", "--pack-destination", packDir], { cwd: path.join(root, "packages/cli") });
 const tgz = fs.readdirSync(packDir).find((f) => f.endsWith(".tgz"));
 console.log("tarball:", tgz);
 const listing = sh("tar", ["-tzf", path.join(packDir, tgz)]).split(/\r?\n/);
@@ -53,7 +63,10 @@ step("install into empty project");
 const proj = path.join(work, "proj");
 fs.mkdirSync(proj);
 fs.writeFileSync(path.join(proj, "package.json"), '{"name":"clean-room","private":true}');
-sh("npm", ["install", "--no-audit", "--no-fund", path.join(packDir, tgz)], { cwd: proj, env });
+sh(packageCommand("npm"), ["install", "--no-audit", "--no-fund", path.join(packDir, tgz)], {
+  cwd: proj,
+  env,
+});
 const bin = (n) => path.join(proj, "node_modules", ".bin", process.platform === "win32" ? `${n}.cmd` : n);
 const run = (n, args) => {
   const r = spawn.sync(bin(n), args, {
