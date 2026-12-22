@@ -22,7 +22,7 @@ npx -y repo-scout search "AI agent framework"
 ### From source (works today)
 
 ```bash
-git clone https://github.com/virus-101/repo-scout && cd repo-scout
+git clone https://github.com/Hicharo/repo-scout && cd repo-scout
 corepack enable && pnpm install && pnpm build
 node packages/cli/dist/cli.js doctor
 pnpm --filter repo-scout pack        # produces repo-scout-0.1.0.tgz; npm i -g ./repo-scout-0.1.0.tgz

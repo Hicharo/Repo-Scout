@@ -7,11 +7,11 @@
   "author": "Repo Scout contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/virus-101/repo-scout.git"
+    "url": "git+https://github.com/Hicharo/repo-scout.git"
   },
-  "homepage": "https://github.com/virus-101/repo-scout#readme",
+  "homepage": "https://github.com/Hicharo/repo-scout#readme",
   "bugs": {
-    "url": "https://github.com/virus-101/repo-scout/issues"
+    "url": "https://github.com/Hicharo/repo-scout/issues"
   },
   "keywords": [
     "mcp",
